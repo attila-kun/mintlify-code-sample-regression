@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info:
+  title: Mintlify discriminator sample bug
+  version: 1.0.0
+paths:
+  /items:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateItemRequest"
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    CreateItemRequest:
+      type: object
+      required:
+        - targets
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: "#/components/schemas/TargetInput"
+
+    TargetInput:
+      oneOf:
+        - $ref: "#/components/schemas/AlphaInput"
+        - $ref: "#/components/schemas/BetaInput"
+      discriminator:
+        propertyName: platform
+        mapping:
+          ALPHA: "#/components/schemas/AlphaInput"
+          BETA: "#/components/schemas/BetaInput"
+
+    AlphaPlatform:
+      type: object
+      required:
+        - platform
+      properties:
+        platform:
+          type: string
+          enum:
+            - ALPHA
+
+    BetaPlatform:
+      type: object
+      required:
+        - platform
+      properties:
+        platform:
+          type: string
+          enum:
+            - BETA
+
+    RequiredId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+
+    AlphaInput:
+      title: Alpha
+      allOf:
+        - $ref: "#/components/schemas/AlphaPlatform"
+        - $ref: "#/components/schemas/RequiredId"
+
+    BetaInput:
+      title: Beta
+      allOf:
+        - $ref: "#/components/schemas/BetaPlatform"
+        - $ref: "#/components/schemas/RequiredId"

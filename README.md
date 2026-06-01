@@ -1,55 +1,72 @@
-# Mintlify Starter Kit
+This repo contains a minimal reproduction for a Mintlify generated code sample regression. The problem is that a property (`platform`) marked as required in the yaml is omitted from the automatically generated cURL code sample.
 
-Use the starter kit to get your docs deployed and ready to customize.
+## What this repo contains
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+1. `docs.json` wires Mintlify to one local OpenAPI file.
+2. `openapi.yaml` defines one endpoint: `POST /items`.
+3. The request body has an array of `oneOf` items with discriminator `propertyName: platform`.
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+## Reproduction
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
-
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
+Run with the current hosted Mintlify client version that reproduced the issue:
 
 ```bash
-npx skills add https://mintlify.com/docs
+mint dev --client-version 0.0.2986
 ```
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
+Open:
 
-See the [AI tools guides](/ai-tools) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
+```text
+http://localhost:3000/api-reference/post-items
 ```
 
-Run the following command at the root of your documentation, where your `docs.json` is located:
+## Expected
 
+The automatically generated cURL request sample should include the required discriminator field (`platform`):
+
+```json
+{
+  "targets": [
+    {
+      "platform": "ALPHA",
+      "id": "<string>"
+    }
+  ]
+}
 ```
-mint dev
+
+## Actual with client `0.0.2986`
+
+The generated cURL request body omits `platform`, even though the body schema shows it as required:
+
+```json
+{
+  "targets": [
+    {
+      "id": "<string>"
+    }
+  ]
+}
 ```
 
-View your local preview at `http://localhost:3000`.
+## Older client `0.0.2727` works correctly!
+With older local client `0.0.2727`, the generated sample includes `platform`. If you run the project with:
 
-## Publishing changes
+```bash
+mint dev --client-version 0.0.2727
+```
 
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
+Then the generated sample is correct:
 
-## Need help?
+```json
+{
+  "targets": [
+    {
+      "platform": "ALPHA",
+      "id": "<string>"
+    }
+  ]
+}
+```
 
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+Therefore, this must be a regression between versions `0.0.2727` and `0.0.2986`.
